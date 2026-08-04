@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="키와 몸무게를 입력하여 정확한 BMI(체질량지수) 및 비만도 단계를 계산하는 스마트 헬스케어 웹 서비스">
+    <title>스마트 BMI 계산기 | Smart BMI Health Care</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-decorations">
+        <div class="glow-sphere sphere-1"></div>
+        <div class="glow-sphere sphere-2"></div>
+    </div>
+
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-tag">
+                <span class="icon">⚖️</span>
+                <span>HEALTH & WELLNESS</span>
+            </div>
+            <h1>스마트 BMI 계산기</h1>
+            <p class="subtitle">키와 몸무게를 입력하여 나의 체질량지수와 맞춤형 건강 진단을 확인해보세요.</p>
+        </header>
+
+        <main class="calculator-grid">
+            <!-- Input Form Card -->
+            <section class="card input-card">
+                <h2><span class="step-num">1</span> 신체 정보 입력</h2>
+                
+                <form id="bmiForm" class="bmi-form">
+                    <!-- Height Input Group -->
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label for="height">키 (Height)</label>
+                            <span class="unit-badge">cm</span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input type="number" id="height" name="height" placeholder="예: 175" min="50" max="250" step="0.1" required autocomplete="off">
+                            <span class="input-icon">📏</span>
+                        </div>
+                        <div class="quick-adjust">
+                            <button type="button" onclick="adjustValue('height', -5)">-5</button>
+                            <button type="button" onclick="adjustValue('height', -1)">-1</button>
+                            <button type="button" onclick="adjustValue('height', 1)">+1</button>
+                            <button type="button" onclick="adjustValue('height', 5)">+5</button>
+                        </div>
+                    </div>
+
+                    <!-- Weight Input Group -->
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label for="weight">몸무게 (Weight)</label>
+                            <span class="unit-badge">kg</span>
+                        </div>
+                        <div class="input-wrapper">
+                            <input type="number" id="weight" name="weight" placeholder="예: 70" min="20" max="300" step="0.1" required autocomplete="off">
+                            <span class="input-icon">⚖️</span>
+                        </div>
+                        <div class="quick-adjust">
+                            <button type="button" onclick="adjustValue('weight', -5)">-5</button>
+                            <button type="button" onclick="adjustValue('weight', -1)">-1</button>
+                            <button type="button" onclick="adjustValue('weight', 1)">+1</button>
+                            <button type="button" onclick="adjustValue('weight', 5)">+5</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="calcBtn" class="submit-btn">
+                        <span>BMI 계산하기</span>
+                        <span class="arrow">→</span>
+                    </button>
+                </form>
+
+                <div id="errorMessage" class="error-banner hidden"></div>
+            </section>
+
+            <!-- Result Card -->
+            <section class="card result-card" id="resultSection">
+                <div class="placeholder-state" id="placeholderState">
+                    <div class="placeholder-icon">📊</div>
+                    <h3>신체 수치를 입력해주세요</h3>
+                    <p>왼쪽 폼에 키와 몸무게를 입력하고 <strong>[BMI 계산하기]</strong> 버튼을 누르면 상세 결과가 표시됩니다.</p>
+                </div>
+
+                <div class="result-content hidden" id="resultContent">
+                    <div class="result-header">
+                        <span class="badge" id="categoryBadge">정상</span>
+                        <h2>당신의 BMI 지수</h2>
+                    </div>
+
+                    <div class="bmi-score-display">
+                        <span class="score" id="bmiScore">22.9</span>
+                        <span class="score-unit">kg/m²</span>
+                    </div>
+
+                    <!-- BMI Visual Gauge -->
+                    <div class="gauge-container">
+                        <div class="gauge-bar">
+                            <div class="gauge-segment underweight" title="저체중 (<18.5)"><span>저체중</span></div>
+                            <div class="gauge-segment normal" title="정상 (18.5~22.9)"><span>정상</span></div>
+                            <div class="gauge-segment overweight" title="과체중 (23~24.9)"><span>과체중</span></div>
+                            <div class="gauge-segment obesity1" title="1단계 비만 (25~29.9)"><span>1단계</span></div>
+                            <div class="gauge-segment obesity2" title="고도비만 (≥30)"><span>고도비만</span></div>
+                        </div>
+                        <div class="gauge-pointer" id="gaugePointer">
+                            <div class="pointer-pin"></div>
+                        </div>
+                    </div>
+
+                    <!-- Info Cards Grid -->
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <span class="info-label">🎯 권장 적정 체중</span>
+                            <span class="info-value" id="idealWeight">56.7 kg ~ 70.1 kg</span>
+                        </div>
+                        <div class="info-box">
+                            <span class="info-label">💡 맞춤 건강 가이드</span>
+                            <p class="info-desc" id="healthTip">건강하고 이상적인 체중 상태입니다.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>© 2026 Smart BMI Calculator. 대한비만학회(KSSO) 진단 기준 적용.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
